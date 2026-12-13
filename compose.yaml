@@ -240,15 +240,13 @@ services:
       - --ping=true
       - --log.level=INFO
       # - --log.level=DEBUG
-      # TODO json
-      # TODO exclude /apps/richdocuments/settings/fonts.json spam is from nextcloud collabora
       - --accessLog
       - --api.dashboard=true
-      # TODO: Uncomment to debug SSL and enable dashboard.
+      #? Uncomment to debug SSL and enable dashboard.
       # - --api.insecure=true
       - --providers.docker.exposedByDefault=false
       - --providers.file.directory=/etc/traefik/
-      # TODO: Comment to debug dynamic configs.
+      #? Comment to debug dynamic configs.
       - --providers.file.watch=false
       - --entryPoints.web.address=:80
       - --entryPoints.web.http.redirections.entryPoint.to=webSecure
@@ -262,9 +260,9 @@ services:
       - --entryPoints.webSecure.http.middlewares=crowdsec@file,secure-headers@file,gzip@file
       - --certificatesResolvers.ddnsResolver.acme.email=${HOST_EMAIL?}
       - --certificatesResolvers.ddnsResolver.acme.dnsChallenge.provider=${PROVIDER_NAME?}
-      # TODO: Long propagation fix https://www.reddit.com/r/Traefik/comments/149dplx/traefik_duckdns_dns_challenge_problem/
+      #! Long propagation fix https://www.reddit.com/r/Traefik/comments/149dplx/traefik_duckdns_dns_challenge_problem/
       # - --certificatesResolvers.ddnsResolver.acme.dnsChallenge.disablePropagationCheck=true
-      # TODO: Uncomment to debug SSL.
+      #? Uncomment to debug SSL.
       # - --certificatesResolvers.ddnsResolver.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory
       - --certificatesResolvers.ddnsResolver.acme.storage=/letsencrypt/acme.json
       # Allow nextcloud-aio-mastercontainer to work.

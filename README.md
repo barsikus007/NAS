@@ -1,5 +1,8 @@
 # NAS
 
+> [!IMPORTANT]
+> The NAS stack now runs on [NixOS](https://github.com/barsikus007/config/tree/master/nix/hosts/NAS)
+
 ## Install
 
 1. Install docker (ex: `curl -fsSL https://get.docker.com | sh`)
@@ -19,14 +22,12 @@
 - devices: compose sections
   - adapt `jellyfin` compose config to your hardware decoders
   - add your disks to `scrutiny` compose config
-- TODO `subo bash -c 'echo "ignore-warnings ARM64-COW-BUG" >> ${APPDATA_VOLUME?}/gitlab/data/redis/redis.conf'`
 
 ## GUI configuration
 
 - LLDAP `lldap.${HOST}`
-  - Setup Organizr to pass auth on lldap endpoint if needed (TODO)
+  - Setup Organizr to pass auth on lldap endpoint if needed
   - Create users
-  - TODO
 - NextCloud AIO `aio-cloud.${HOST}`
   - Specify `cloud.${HOST}` in certain field
   - Change TZ
@@ -41,20 +42,23 @@
     - `/admin/externalstorages`
       - Storage;Local;None;/tank/storage;All users
     - `/admin/ldap`
-      - [TODO](https://github.com/lldap/lldap/blob/main/example_configs/nextcloud.md)
+      - [setup](https://github.com/lldap/lldap/blob/main/example_configs/nextcloud.md)
     - `/admin/overview` Create backup in AIO after setup
 - Organizr `${HOST}`
   - LDAP `/#settings-settings-main` => `Authentication` => set `Bind Password`
-  - Setup tabs TODO
+  - Setup tabs
 - JellyFin `media.${HOST}`
   - `/web/index.html#!`
     - `/addplugin.html?name=LDAP%20Authentication`
       - Install LDAP plugin
       - `/dashboard.html` Shutdown (docker will reboot jellyfin)
       - `/configurationpage?name=LDAP-Auth`
-      - [TODO](https://github.com/lldap/lldap/blob/main/example_configs/jellyfin.md)
+      - [setup](https://github.com/lldap/lldap/blob/main/example_configs/jellyfin.md)
     - `/networking.html` Allow remote connections to this server
-  - TODO Add Media Libraries
+  - Add Media Libraries
+- Home Assistant `home.${HOST}`
+  - Auth
+  - [configure the reverse proxy](https://www.home-assistant.io/integrations/http/#reverse-proxies)
 
 ## Attack surface
 
@@ -62,15 +66,18 @@
   - 80,443/tcp traefik
     - 80 is redirected to 443
     - 443 refer to docker-hosted services
-      - gitlab.${HOST} (TODO)
       - whoami.${HOST} (for testing purposes)
       - media.${HOST} -> jellyfin (for non-web apps)
-      - cloud.${HOST} -> nextcloud (TODO)
+      - cloud.${HOST} -> nextcloud (for non-web apps)
+      - home.${HOST} -> home-assistant (for non-web apps)
       - auth.${HOST} -> authelia
+      - lampac.${HOST} -> Lampac
+      - notes.${HOST} -> Quartz
       - rest services use authelia auth
   - 3478/all nextcloud-talk
   - 21114-21119/tcp,21116/udp rustdesk
   - 22000/all syncthing
+  - 22222/tcp GitLab SSH
   - 51413/all transmission
 - LAN => docker network
   - 8096 jellyfin webUI
@@ -80,11 +87,6 @@
 
 ## Notes
 
-- Domain structure:
-  - `${HOST}` => organizr
-    - `www.${HOST}` => organizr
-    - `traefik.${HOST}` => traefik dashboard
-    - TODO
 - Folder structure for media system is:
   - `${STORAGE_VOLUME}/downloads/`
     - `${STORAGE_VOLUME}/downloads/{,in}complete` for downloads
@@ -98,58 +100,6 @@
   - `docker compose exec crowdsec cscli alerts list`
   - `docker compose exec crowdsec cscli decisions list`
     - `docker compose exec crowdsec cscli decisions delete -i x.x.x.x`
-
-## TODO
-
-- software
-  - is stopping organizr needed for patching?
-  - why chown?
-  - speedtest
-  - move traefik to brand new dir
-  - maybe add separate env file for acme provider
-  - ldap
-    - organizr
-    - nextcloud
-    - jellyfin
-  - patchers
-    - `apps/` patcher with `.env` values
-    - `{$APPDATA_VOLUME}/` patcher with `.env` values
-  - organizr SSO ?
-  - healthchecks ?
-    - glances
-    - portainer
-    - scrutiny
-    - traefik
-    - whoami
-- alternate software
-  - [seafile](https://www.seafile.com/en/home/) ? (check nextcloud speed)
-    - OCIS
-  - [Forgejo](https://forgejo.org/docs/latest/admin/installation/docker/#using-rootless-image) ? (instead of gitlab, less bloated?)
-- new software
-  - <https://github.com/ramanlabs-in/hachi>
-    - probably, on client with webdav
-- software late
-  - VPN (wireguard)
-    - inner
-    - outer
-  - security
-    - change lscr.env UID GID
-    - change passwds
-    - change ssh-key after complete setup
-    - use docker secrets
-    - secure whole server with vpn and/or firewall
-    - [traefik stsSeconds](https://hstspreload.org/)
-  - SMTP
-    - authelia
-- readme roadmap
-  - PBR section
-  - check for grammar issues
-- [podman](https://podman.io) migration
-  - (better than docker ?)
-  - why ?
-  - <https://github.com/nextcloud/all-in-one/discussions/3487>
-
-## [ZFS cheatsheet](https://github.com/barsikus007/config/blob/master/linux/cheatsheet_server.md#zfs)
 
 ## References
 
